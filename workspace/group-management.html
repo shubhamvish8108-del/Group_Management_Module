@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .header h2 {
+            color: #333;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-edit {
+            background: #4CAF50;
+            color: white;
+            padding: 8px 16px;
+            margin-right: 8px;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+            padding: 8px 16px;
+        }
+
+        .btn-toggle {
+            background: #FF9800;
+            color: white;
+            padding: 8px 16px;
+            margin-right: 8px;
+        }
+
+        .btn-cancel {
+            background: #9e9e9e;
+            color: white;
+            padding: 12px 24px;
+            margin-left: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group input.error {
+            border-color: #f44336;
+        }
+
+        .error-message {
+            color: #f44336;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px 10px;
+            background: #f8f9fa;
+            color: #555;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr.inactive {
+            background: #fff3f3;
+            opacity: 0.7;
+        }
+
+        tr.inactive td:first-child::before {
+            content: "❌ ";
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-active {
+            background: #e8f5e9;
+            color: #4CAF50;
+        }
+
+        .badge-inactive {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #333;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: #f44336;
+        }
+
+        .toast.success {
+            background: #4CAF50;
+        }
+
+        .confirm-modal .modal-content {
+            text-align: center;
+        }
+
+        .confirm-modal h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .confirm-modal p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .confirm-modal .btn-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Group Management</h1>
+        
+        <div class="card">
+            <div class="header">
+                <h2>Groups Dashboard</h2>
+                <button class="btn btn-primary" onclick="openAddModal()">+ Add Group</button>
+            </div>
+            
+            <div id="groupsTable">
+                <!-- Table will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal" id="formModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Add New Group</h2>
+            <form id="groupForm" onsubmit="handleSubmit(event)">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label for="groupName">Group Name</label>
+                    <input type="text" id="groupName" placeholder="Enter group name" autocomplete="off">
+                    <div class="error-message" id="nameError">Group name is required</div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Add Group</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal confirm-modal" id="confirmModal">
+        <div class="modal-content">
+            <h3>Delete Group?</h3>
+            <p id="confirmMessage">Are you sure you want to delete this group?</p>
+            <div class="btn-row">
+                <button class="btn btn-cancel" onclick="closeConfirmModal()">Cancel</button>
+                <button class="btn btn-delete" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Initialize with sample data if empty
+        if (!localStorage.getItem('groups')) {
+            const initialGroups = [
+                { id: 1, name: 'Persian Darbar', isActive: true, createdAt: '2024-01-15T10:30:00', updatedAt: '2024-01-15T10:30:00' },
+                { id: 2, name: 'Golden Palace', isActive: true, createdAt: '2024-01-16T14:20:00', updatedAt: '2024-01-16T14:20:00' },
+                { id: 3, name: 'Silver Dragon', isActive: false, createdAt: '2024-01-17T09:15:00', updatedAt: '2024-02-01T11:00:00' }
+            ];
+            localStorage.setItem('groups', JSON.stringify(initialGroups));
+        }
+
+        function getGroups() {
+            return JSON.parse(localStorage.getItem('groups')) || [];
+        }
+
+        function saveGroups(groups) {
+            localStorage.setItem('groups', JSON.stringify(groups));
+        }
+
+        function renderTable() {
+            const groups = getGroups();
+            const table = document.getElementById('groupsTable');
+
+            if (groups.length === 0) {
+                table.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                        <p>No groups found. Click "Add Group" to create one!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            table.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Group Name</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Updated</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${groups.map(group => `
+                            <tr class="${group.isActive ? '' : 'inactive'}">
+                                <td>#${group.id}</td>
+                                <td><strong>${escapeHtml(group.name)}</strong></td>
+                                <td>
+                                    <span class="badge ${group.isActive ? 'badge-active' : 'badge-inactive'}">
+                                        ${group.isActive ? 'Active' : 'Inactive'}
+                                    </span>
+                                </td>
+                                <td>${formatDate(group.createdAt)}</td>
+                                <td>${formatDate(group.updatedAt)}</td>
+                                <td>
+                                    <button class="btn btn-edit" onclick="openEditModal(${group.id})">Edit</button>
+                                    <button class="btn btn-toggle" onclick="toggleStatus(${group.id})">
+                                        ${group.isActive ? 'Deactivate' : 'Activate'}
+                                    </button>
+                                    ${!group.isActive ? `<button class="btn btn-delete" onclick="openDeleteConfirm(${group.id})">Delete</button>` : ''}
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'Add New Group';
+            document.getElementById('submitBtn').textContent = 'Add Group';
+            document.getElementById('editId').value = '';
+            document.getElementById('groupName').value = '';
+            clearErrors();
+            document.getElementById('formModal').classList.add('active');
+            document.getElementById('groupName').focus();
+        }
+
+        function openEditModal(id) {
+            const groups = getGroups();
+            const group = groups.find(g => g.id === id);
+            if (!group) return;
+
+            document.getElementById('modalTitle').textContent = 'Update Group';
+            document.getElementById('submitBtn').textContent = 'Update Group';
+            document.getElementById('editId').value = id;
+            document.getElementById('groupName').value = group.name;
+            clearErrors();
+            document.getElementById('formModal').classList.add('active');
+            document.getElementById('groupName').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('formModal').classList.remove('active');
+        }
+
+        function clearErrors() {
+            document.getElementById('groupName').classList.remove('error');
+            document.getElementById('nameError').classList.remove('show');
+        }
+
+        function showError(message) {
+            document.getElementById('groupName').classList.add('error');
+            document.getElementById('nameError').textContent = message;
+            document.getElementById('nameError').classList.add('show');
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            clearErrors();
+
+            const editId = document.getElementById('editId').value;
+            const name = document.getElementById('groupName').value.trim();
+            const groups = getGroups();
+
+            // Validation
+            if (!name) {
+                showError('Group name is required');
+                return;
+            }
+
+            // Check for duplicate name (case-insensitive)
+            const isDuplicate = groups.some(g => 
+                g.name.toLowerCase() === name.toLowerCase() && 
+                (!editId || g.id !== parseInt(editId))
+            );
+
+            if (isDuplicate) {
+                showError('Group Already Exists!!!');
+                return;
+            }
+
+            if (editId) {
+                // Update existing group
+                const index = groups.findIndex(g => g.id === parseInt(editId));
+                if (index !== -1) {
+                    groups[index].name = name;
+                    groups[index].updatedAt = new Date().toISOString();
+                    showToast('Group updated successfully!', 'success');
+                }
+            } else {
+                // Add new group
+                const newId = groups.length > 0 ? Math.max(...groups.map(g => g.id)) + 1 : 1;
+                groups.push({
+                    id: newId,
+                    name: name,
+                    isActive: true,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                });
+                showToast('Group added successfully!', 'success');
+            }
+
+            saveGroups(groups);
+            renderTable();
+            closeModal();
+        }
+
+        let deleteTargetId = null;
+
+        function openDeleteConfirm(id) {
+            deleteTargetId = id;
+            const group = getGroups().find(g => g.id === id);
+            document.getElementById('confirmMessage').textContent = 
+                `Are you sure you want to permanently delete "${group.name}"?`;
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+            deleteTargetId = null;
+        }
+
+        function confirmDelete() {
+            if (deleteTargetId === null) return;
+
+            const groups = getGroups();
+            const group = groups.find(g => g.id === deleteTargetId);
+            
+            // Check if group is linked (in real app, would check chain_id)
+            // For demo, we only allow delete if inactive
+            if (group.isActive) {
+                showToast('Only inactive groups can be deleted!', 'error');
+                closeConfirmModal();
+                return;
+            }
+
+            const filteredGroups = groups.filter(g => g.id !== deleteTargetId);
+            saveGroups(filteredGroups);
+            renderTable();
+            showToast('Group deleted successfully!', 'success');
+            closeConfirmModal();
+        }
+
+        function toggleStatus(id) {
+            const groups = getGroups();
+            const index = groups.findIndex(g => g.id === id);
+            if (index !== -1) {
+                groups[index].isActive = !groups[index].isActive;
+                groups[index].updatedAt = new Date().toISOString();
+                saveGroups(groups);
+                renderTable();
+                showToast(`Group ${groups[index].isActive ? 'activated' : 'deactivated'}!`, 'success');
+            }
+        }
+
+        function showToast(message, type = '') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Close modals on outside click
+        document.getElementById('formModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+        document.getElementById('confirmModal').addEventListener('click', function(e) {
+            if (e.target === this) closeConfirmModal();
+        });
+
+        // Initial render
+        renderTable();
+    </script>
+</body>
+</html>
